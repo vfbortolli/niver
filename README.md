@@ -8,13 +8,14 @@ Use Node.js 24 LTS (os testes executam TypeScript diretamente no Node).
 
 1. Crie um projeto Supabase e execute [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor de um banco novo. O script cria as tabelas e suas políticas; não o execute novamente sobre tabelas existentes.
 2. Copie `.env.example` para `.env.local` e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` com a URL e a chave **publishable** (ou a chave legada `anon`) do projeto. Nunca use a chave `service_role` no navegador.
-3. Em Authentication > Users, crie o usuário do anfitrião com e-mail e senha. No SQL Editor, autorize seu UUID:
+3. Em Authentication > Users, crie ou use o usuário do anfitrião. No SQL Editor, autorize seu UUID:
 
    ```sql
    insert into public.admin_users (user_id) values ('UUID-DO-USUARIO');
    ```
 
-4. Execute `npm install` e `npm run dev`. Acesse `http://localhost:3000` e, para consultar respostas, `http://localhost:3000/admin`.
+4. Em Authentication > URL Configuration, adicione `http://localhost:3000/admin` e a URL publicada do painel (por exemplo, `https://niver-vini.vercel.app/admin`) às Redirect URLs. Ative o login por e-mail em Authentication > Sign In / Providers e mantenha o template Magic Link configurado com `{{ .ConfirmationURL }}`.
+5. Execute `npm install` e `npm run dev`. Acesse `http://localhost:3000/admin`, informe o e-mail do usuário autorizado e abra o link recebido para entrar. O painel não cria usuários automaticamente.
 
 No deploy, configure as mesmas variáveis de ambiente públicas **antes do build**. Login não concede acesso automaticamente: a conta também precisa constar em `admin_users`. O Supabase aplica a autorização no banco, não apenas na interface.
 
@@ -36,7 +37,7 @@ Veja [`SECURITY.md`](SECURITY.md) para instruções completas de setup e monitor
 
 - O endereço e o texto da história aparecem publicamente; confirme se deseja publicá-los. Inclua cidade/estado no endereço em `src/app/page.tsx` para evitar ambiguidades.
 - O formulário foi protegido com **rate limiting e detecção de spam**. Monitore o painel `/admin` para atividades suspeitas.
-- A aplicação não envia e-mails, WhatsApp ou QR codes. Não coleta contato; a resposta na tela é a confirmação de envio.
+- O formulário de RSVP não envia e-mails, WhatsApp ou QR codes. Não coleta contato; a resposta na tela é a confirmação de envio. O Supabase envia o link de acesso ao painel por e-mail.
 - Revise o texto, os dados do evento e as práticas de privacidade/retenção antes de publicar.
 - Para maior proteção, considere adicionar **reCAPTCHA v3** (veja [`SECURITY.md`](SECURITY.md)).
 

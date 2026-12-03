@@ -14,16 +14,19 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [linkSent, setLinkSent] = useState(false);
   const [responses, setResponses] = useState<Rsvp[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!supabase) return;
     const client = supabase;
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, nextSession) => {
       setLoading(Boolean(nextSession));
-      setError("");
+      const callbackFailed = event === "INITIAL_SESSION" && !nextSession &&
+        new URLSearchParams(window.location.hash.slice(1)).has("error");
+      setError(callbackFailed ? "O link de acesso é inválido ou expirou. Solicite outro." : "");
+      if (callbackFailed) window.history.replaceState(null, "", window.location.pathname + window.location.search);
       setResponses([]);
       setSession(nextSession);
     });
@@ -70,12 +73,21 @@ export default function AdminPage() {
     if (!supabase) return;
     setBusy(true);
     setError("");
+    setLinkSent(false);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError) setError("Não foi possível entrar. Verifique o e-mail e a senha.");
+      const { error: authError } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/admin`, shouldCreateUser: false },
+      });
+      if (authError) {
+        console.error("Erro ao enviar link de acesso:", authError.message);
+        setError("Não foi possível enviar o link. Verifique o e-mail e tente novamente.");
+      } else {
+        setLinkSent(true);
+      }
     } catch (authError) {
-      console.error("Erro ao entrar:", authError);
-      setError("Não foi possível entrar. Verifique sua conexão e tente novamente.");
+      console.error("Erro ao enviar link de acesso:", authError);
+      setError("Não foi possível enviar o link. Verifique sua conexão e tente novamente.");
     } finally {
       setBusy(false);
     }
@@ -98,7 +110,7 @@ export default function AdminPage() {
     <p className="eyebrow dark-eyebrow"><span className="eyebrow-dot" /> ÁREA DO ANFITRIÃO</p>
     <h1>Os encontros<br /><em>começam aqui.</em></h1>
     {loading && <p>Carregando...</p>}
-    {!loading && !session && <form className="form-card admin-login" onSubmit={signIn}><div className="form-heading"><span>ACESSO RESTRITO</span><span>✳</span></div><label htmlFor="email">E-mail</label><input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="username" /><label htmlFor="password">Senha</label><input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" /><button className="button button-dark form-submit" disabled={busy}>{busy ? "Entrando..." : "Entrar"} <span>↗</span></button></form>}
+    {!loading && !session && <form className="form-card admin-login" onSubmit={signIn}><div className="form-heading"><span>ACESSO RESTRITO</span><span>✳</span></div><label htmlFor="email">E-mail</label><input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /><button className="button button-dark form-submit" disabled={busy}>{busy ? "Enviando..." : "Enviar link de acesso"} <span>↗</span></button>{linkSent && <p role="status">Confira seu e-mail e clique no link para entrar. Se não encontrá-lo, verifique a pasta de spam.</p>}</form>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {!loading && session && !error && <><div className="admin-summary"><div><strong>{responses.filter((r) => r.attendance === "sim").length}</strong><span>confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "sim" && r.companion).length}</strong><span>acompanhantes de confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "talvez").length}</strong><span>talvez</span></div><div><strong>{responses.filter((r) => r.attendance === "nao").length}</strong><span>não poderão ir</span></div></div>
       <h2>Respostas <span>({responses.length})</span></h2>
