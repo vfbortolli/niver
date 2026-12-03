@@ -20,6 +20,8 @@ No deploy, configure as mesmas variáveis de ambiente públicas **antes do build
 
 A CSP permite conexões apenas com a origem configurada em `NEXT_PUBLIC_SUPABASE_URL`. Após alterar a URL, reinicie o servidor de desenvolvimento ou gere um novo build.
 
+A playlist da festa usa o player incorporado do Spotify. Para trocá-la, atualize o link e a URL do player em `src/app/page.tsx`; a playlist precisa estar disponível publicamente.
+
 ## Medidas de Segurança
 
 - **Rate Limiting**: 3 submissões por IP por hora (bloqueia por 1h após limite)

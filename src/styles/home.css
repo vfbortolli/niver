@@ -572,6 +572,45 @@ main {
   font-weight: 600;
 }
 
+/* PLAYLIST */
+.playlist-section {
+  padding: var(--spacing-3xl) var(--spacing-lg);
+  background: var(--color-paper);
+}
+
+.playlist-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-3xl);
+  align-items: center;
+}
+
+.playlist-intro h2 em {
+  color: var(--color-terracota);
+  font-style: italic;
+}
+
+.playlist-intro p {
+  max-width: 450px;
+  margin-bottom: var(--spacing-md);
+}
+
+.playlist-link {
+  color: var(--color-green-deep);
+  font-size: var(--size-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.playlist-player {
+  display: block;
+  border: 0;
+  border-radius: 12px;
+}
+
 /* ════════════════════════════════════════════════════════════════════════════
    RSVP SECTION
    ════════════════════════════════════════════════════════════════════════════ */
@@ -743,6 +782,7 @@ main {
     grid-template-columns: 1fr;
   }
 
+  .playlist-inner,
   .rsvp-inner {
     grid-template-columns: 1fr;
     gap: var(--spacing-2xl);
@@ -810,6 +850,7 @@ main {
 
   .story-section,
   .details-section,
+  .playlist-section,
   .rsvp-section {
     padding: var(--spacing-2xl) var(--spacing-md);
   }

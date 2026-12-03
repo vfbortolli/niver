@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              `default-src 'self'; script-src 'self' 'unsafe-inline'${unsafeEval} https://cdn.jsdelivr.net https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://js.recaptcha.net https://www.google.com${supabaseConnect}; frame-src https://www.google.com/recaptcha/`,
+              `default-src 'self'; script-src 'self' 'unsafe-inline'${unsafeEval} https://cdn.jsdelivr.net https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://js.recaptcha.net https://www.google.com${supabaseConnect}; frame-src https://www.google.com/recaptcha/ https://open.spotify.com/embed/`,
           },
         ],
       },

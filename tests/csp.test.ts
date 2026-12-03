@@ -19,6 +19,8 @@ test("CSP permite a origem configurada do Supabase e limita unsafe-eval ao desen
     const prodCsp = production[0].headers.find((header) => header.key === "Content-Security-Policy")!.value;
     assert.match(prodCsp, /connect-src [^;]* https:\/\/example\.supabase\.co(?:;| )/);
     assert.doesNotMatch(prodCsp, /'unsafe-eval'/);
+    assert.match(prodCsp, /frame-src [^;]*https:\/\/open\.spotify\.com\/embed\/(?:;| |$)/);
+    assert.match(prodCsp, /frame-src [^;]*https:\/\/www\.google\.com\/recaptcha\/(?:;| |$)/);
   } finally {
     if (originalUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     else process.env.NEXT_PUBLIC_SUPABASE_URL = originalUrl;

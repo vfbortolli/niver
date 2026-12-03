@@ -165,6 +165,32 @@ export default function Home() {
         </div>
       </section>
 
+      {/* PLAYLIST */}
+      <section className="playlist-section" id="playlist">
+        <div className="playlist-inner">
+          <div className="playlist-intro">
+            <div className="eyebrow">
+              <span className="eyebrow-dot" />
+              A trilha da festa
+            </div>
+            <h2>Já pode entrar<br />no <em>clima.</em></h2>
+            <p>Um gostinho do som que vai embalar o nosso encontro. Aperte o play e vem com a gente.</p>
+            <a href="https://open.spotify.com/playlist/6fhVd4wdv46n2pfRhspch3" target="_blank" rel="noopener noreferrer" className="playlist-link">
+              Abrir playlist no Spotify ↗
+            </a>
+          </div>
+          <iframe
+            className="playlist-player"
+            title="Playlist da festa no Spotify"
+            src="https://open.spotify.com/embed/playlist/6fhVd4wdv46n2pfRhspch3"
+            width="100%"
+            height="352"
+            loading="lazy"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          />
+        </div>
+      </section>
+
       {/* RSVP */}
       <section className="rsvp-section" id="rsvp">
         <div className="rsvp-inner">
