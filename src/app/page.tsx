@@ -1,4 +1,5 @@
 import RsvpForm from "@/components/rsvp-form";
+import CaminhoStory from "@/components/caminho-story";
 
 export default function Home() {
   return (
@@ -107,7 +108,11 @@ export default function Home() {
               <p>Mas não pense que eu fico parado. Sou inquieto. Academia todo dia, pilates, fisioterapia — e aqui vai o conselho da minha amiga fisio, que virou lema: "a melhor dica pra envelhecer bem é ter um fisio pra chamar de seu". No meu caso, tenho dois. 😄</p>
 
               <p>E já pedalei muito, por esse Brasil afora. Fiz três vezes o Caminho da Fé, aquela travessia linda pela Serra da Mantiqueira — que é, ao mesmo tempo, cansaço, silêncio, fé e paisagem. Quem já fez sabe: o caminho não é sobre chegar. É sobre o que acontece com a gente no meio.</p>
+            </article>
 
+            <CaminhoStory />
+
+            <article className="story-copy story-copy-continuation" id="historia-continua">
               <p>Em casa, tenho um porto seguro: um relacionamento de mais de 20 anos, de paz. Dessas pazes que não são ausência de nada — são presença de tudo. É o meu chão.</p>
 
               <p>E quando dá, viajo. Não importa muito pra onde: pelo Brasil ou fora dele, o que me move é conhecer — cultura, culinária, gente. Mas confesso: tenho uma paixão teimosa pelo meu país e pela riqueza da nossa cultura. É dela que eu nunca canso.</p>
