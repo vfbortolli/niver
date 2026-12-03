@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import AdminRsvpForm from "@/components/admin-rsvp-form";
+import AdminGuests from "@/components/admin-guests";
 import { supabase } from "@/lib/supabase";
 import type { Attendance, Rsvp } from "@/lib/rsvp";
 
@@ -114,6 +115,7 @@ export default function AdminPage() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {!loading && session && !error && <><div className="admin-summary"><div><strong>{responses.filter((r) => r.attendance === "sim").length}</strong><span>confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "talvez").length}</strong><span>talvez</span></div><div><strong>{responses.filter((r) => r.attendance === "nao").length}</strong><span>não poderão ir</span></div></div>
       <AdminRsvpForm onCreated={(response) => setResponses((current) => [response, ...current])} />
+      <AdminGuests responses={responses} />
       <h2>Respostas <span>({responses.length})</span></h2>
       {responses.length === 0 ? <p>Ainda não há respostas.</p> : <div className="table-scroll"><table><thead><tr><th>Nome</th><th>Presença</th><th>Sugestão de samba</th><th>Recebido em</th></tr></thead><tbody>{responses.map((r) => <tr key={r.id}><td>{r.name}</td><td>{labels[r.attendance]}</td><td>{r.song || "—"}</td><td>{new Date(r.created_at).toLocaleString("pt-BR")}</td></tr>)}</tbody></table></div>}
     </>}
