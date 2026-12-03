@@ -7,7 +7,6 @@ import { supabase } from "@/lib/supabase";
 export default function RsvpForm() {
   const [name, setName] = useState("");
   const [attendance, setAttendance] = useState<Attendance | "">("");
-  const [companion, setCompanion] = useState(false);
   const [song, setSong] = useState("");
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
@@ -26,7 +25,7 @@ export default function RsvpForm() {
     }
     let response;
     try {
-      response = prepareRsvp({ name, attendance, companion, song });
+      response = prepareRsvp({ name, attendance, song });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Confira os dados informados.");
       return;
@@ -60,7 +59,7 @@ export default function RsvpForm() {
   }
 
   if (success) {
-    return <div className="form-card success-card" role="status"><span>✳</span><h3>Resposta registrada!</h3><p>Obrigado por fazer parte dessa história.</p><button className="form-reset" onClick={() => { setSuccess(false); setName(""); setAttendance(""); setCompanion(false); setSong(""); }}>Enviar outra resposta →</button></div>;
+    return <div className="form-card success-card" role="status"><span>✳</span><h3>Resposta registrada!</h3><p>Obrigado por fazer parte dessa história.</p><button className="form-reset" onClick={() => { setSuccess(false); setName(""); setAttendance(""); setSong(""); }}>Enviar outra resposta →</button></div>;
   }
 
   return (
@@ -69,9 +68,8 @@ export default function RsvpForm() {
       <label htmlFor="name">Como você se chama?</label>
       <input id="name" name="name" type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome completo" required minLength={2} maxLength={100} />
       <fieldset><legend>Você vem celebrar com a gente?</legend><div className="radio-options">
-        {([["sim", "Sim, eu vou!"], ["nao", "Não vou poder"], ["talvez", "Ainda não sei"]] as const).map(([value, label]) => <label className="radio-option" key={value}><input type="radio" name="attendance" value={value} checked={attendance === value} onChange={() => { setAttendance(value); if (value === "nao") setCompanion(false); }} required /><span>{label}</span></label>)}
+        {([["sim", "Sim, eu vou!"], ["nao", "Não vou poder"], ["talvez", "Ainda não sei"]] as const).map(([value, label]) => <label className="radio-option" key={value}><input type="radio" name="attendance" value={value} checked={attendance === value} onChange={() => setAttendance(value)} required /><span>{label}</span></label>)}
       </div></fieldset>
-      {attendance && attendance !== "nao" && <label className="checkbox-option"><input type="checkbox" checked={companion} onChange={(event) => setCompanion(event.target.checked)} /> Vou levar um acompanhante</label>}
       <label htmlFor="song">Que samba não pode faltar? <span className="optional">OPCIONAL</span></label>
       <input id="song" name="song" type="text" value={song} onChange={(event) => setSong(event.target.value)} maxLength={200} placeholder="Música, artista ou os dois" />
       {message && <p className="form-error" role="alert">{message}</p>}

@@ -3,7 +3,6 @@ export type Attendance = "sim" | "nao" | "talvez";
 export type RsvpInput = {
   name: string;
   attendance: Attendance;
-  companion: boolean;
   song: string;
 };
 
@@ -22,7 +21,6 @@ export function prepareRsvp(input: RsvpInput) {
   return {
     name,
     attendance: input.attendance,
-    companion: input.attendance === "nao" ? false : input.companion,
     song: song || null,
   };
 }
