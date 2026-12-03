@@ -19,6 +19,8 @@ Use Node.js 24 LTS (os testes executam TypeScript diretamente no Node).
 
 No deploy, configure as mesmas variáveis de ambiente públicas **antes do build**. Login não concede acesso automaticamente: a conta também precisa constar em `admin_users`. O Supabase aplica a autorização no banco, não apenas na interface.
 
+No painel, o anfitrião pode cadastrar uma resposta de presença em nome de outra pessoa, com uma sugestão de música opcional. O cadastro manual não utiliza o limite de envios do formulário público.
+
 A CSP permite conexões apenas com a origem configurada em `NEXT_PUBLIC_SUPABASE_URL`. Após alterar a URL, reinicie o servidor de desenvolvimento ou gere um novo build.
 
 A playlist da festa usa o player incorporado do Spotify. Para trocá-la, atualize o link e a URL do player em `src/app/page.tsx`; a playlist precisa estar disponível publicamente.

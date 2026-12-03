@@ -1,5 +1,13 @@
 export type Attendance = "sim" | "nao" | "talvez";
 
+export type Rsvp = {
+  id: string;
+  created_at: string;
+  name: string;
+  attendance: Attendance;
+  song: string | null;
+};
+
 export type RsvpInput = {
   name: string;
   attendance: Attendance;

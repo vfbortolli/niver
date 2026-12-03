@@ -3,10 +3,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
+import AdminRsvpForm from "@/components/admin-rsvp-form";
 import { supabase } from "@/lib/supabase";
-import type { Attendance } from "@/lib/rsvp";
+import type { Attendance, Rsvp } from "@/lib/rsvp";
 
-type Rsvp = { id: string; created_at: string; name: string; attendance: Attendance; song: string | null };
 const labels: Record<Attendance, string> = { sim: "Sim", nao: "Não", talvez: "Talvez" };
 
 export default function AdminPage() {
@@ -113,6 +113,7 @@ export default function AdminPage() {
     {!loading && !session && <form className="form-card admin-login" onSubmit={signIn}><div className="form-heading"><span>ACESSO RESTRITO</span><span>✳</span></div><label htmlFor="email">E-mail</label><input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /><button className="button button-dark form-submit" disabled={busy}>{busy ? "Enviando..." : "Enviar link de acesso"} <span>↗</span></button>{linkSent && <p role="status">Confira seu e-mail e clique no link para entrar. Se não encontrá-lo, verifique a pasta de spam.</p>}</form>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {!loading && session && !error && <><div className="admin-summary"><div><strong>{responses.filter((r) => r.attendance === "sim").length}</strong><span>confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "talvez").length}</strong><span>talvez</span></div><div><strong>{responses.filter((r) => r.attendance === "nao").length}</strong><span>não poderão ir</span></div></div>
+      <AdminRsvpForm onCreated={(response) => setResponses((current) => [response, ...current])} />
       <h2>Respostas <span>({responses.length})</span></h2>
       {responses.length === 0 ? <p>Ainda não há respostas.</p> : <div className="table-scroll"><table><thead><tr><th>Nome</th><th>Presença</th><th>Sugestão de samba</th><th>Recebido em</th></tr></thead><tbody>{responses.map((r) => <tr key={r.id}><td>{r.name}</td><td>{labels[r.attendance]}</td><td>{r.song || "—"}</td><td>{new Date(r.created_at).toLocaleString("pt-BR")}</td></tr>)}</tbody></table></div>}
     </>}
