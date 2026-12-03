@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import type { Attendance } from "@/lib/rsvp";
+
+type Rsvp = { id: string; created_at: string; name: string; attendance: Attendance; companion: boolean; song: string | null };
+const labels: Record<Attendance, string> = { sim: "Sim", nao: "Não", talvez: "Talvez" };
+
+export default function AdminPage() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [responses, setResponses] = useState<Rsvp[]>([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, nextSession) => {
+      setLoading(Boolean(nextSession));
+      setError("");
+      setResponses([]);
+      setSession(nextSession);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session || !supabase) return;
+    const client = supabase;
+    const userId = session.user.id;
+    let active = true;
+    async function loadResponses() {
+      try {
+        const { data: admin, error: adminError } = await client.from("admin_users").select("user_id").eq("user_id", userId).maybeSingle();
+        if (!active) return;
+        if (adminError) throw adminError;
+        if (!admin) {
+          setError("Esta conta não está autorizada a acessar o painel.");
+          setLoading(false);
+          return;
+        }
+        const { data, error: queryError } = await client.from("rsvps").select("id, created_at, name, attendance, companion, song").order("created_at", { ascending: false });
+        if (!active) return;
+        if (queryError) throw queryError;
+        setResponses(data ?? []);
+        setLoading(false);
+      } catch (loadError) {
+        console.error("Erro ao carregar painel:", loadError);
+        if (active) {
+          setError("Não foi possível carregar o painel. Confira a configuração e tente novamente.");
+          setLoading(false);
+        }
+      }
+    }
+    void loadResponses();
+    return () => { active = false; };
+  }, [session]);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      if (authError) setError("Não foi possível entrar. Verifique o e-mail e a senha.");
+    } catch (authError) {
+      console.error("Erro ao entrar:", authError);
+      setError("Não foi possível entrar. Verifique sua conexão e tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+    try {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) throw signOutError;
+    } catch (signOutError) {
+      console.error("Erro ao sair:", signOutError);
+      setError("Não foi possível sair. Tente novamente.");
+    }
+  }
+
+  if (!supabase) return <main className="admin-shell"><Link href="/">← Voltar ao convite</Link><h1>Área do anfitrião</h1><p role="alert">Configure o Supabase para acessar o painel.</p></main>;
+  return <main className="admin-shell">
+    <div className="admin-top"><Link href="/">← Voltar ao convite</Link>{session && <button className="form-reset" onClick={signOut}>Sair</button>}</div>
+    <p className="eyebrow dark-eyebrow"><span className="eyebrow-dot" /> ÁREA DO ANFITRIÃO</p>
+    <h1>Os encontros<br /><em>começam aqui.</em></h1>
+    {loading && <p>Carregando...</p>}
+    {!loading && !session && <form className="form-card admin-login" onSubmit={signIn}><div className="form-heading"><span>ACESSO RESTRITO</span><span>✳</span></div><label htmlFor="email">E-mail</label><input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="username" /><label htmlFor="password">Senha</label><input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" /><button className="button button-dark form-submit" disabled={busy}>{busy ? "Entrando..." : "Entrar"} <span>↗</span></button></form>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {!loading && session && !error && <><div className="admin-summary"><div><strong>{responses.filter((r) => r.attendance === "sim").length}</strong><span>confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "sim" && r.companion).length}</strong><span>acompanhantes de confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "talvez").length}</strong><span>talvez</span></div><div><strong>{responses.filter((r) => r.attendance === "nao").length}</strong><span>não poderão ir</span></div></div>
+      <h2>Respostas <span>({responses.length})</span></h2>
+      {responses.length === 0 ? <p>Ainda não há respostas.</p> : <div className="table-scroll"><table><thead><tr><th>Nome</th><th>Presença</th><th>Acompanhante</th><th>Sugestão de samba</th><th>Recebido em</th></tr></thead><tbody>{responses.map((r) => <tr key={r.id}><td>{r.name}</td><td>{labels[r.attendance]}</td><td>{r.companion ? "Sim" : "Não"}</td><td>{r.song || "—"}</td><td>{new Date(r.created_at).toLocaleString("pt-BR")}</td></tr>)}</tbody></table></div>}
+    </>}
+  </main>;
+}
