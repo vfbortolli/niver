@@ -188,6 +188,10 @@ main {
   color: var(--color-green-deep);
 }
 
+.hero .link-animated {
+  color: var(--color-cream);
+}
+
 .hero-meta {
   display: flex;
   align-items: center;
@@ -770,13 +774,33 @@ main {
   }
 
   .hero {
-    min-height: 60vh;
-    padding: var(--spacing-2xl) var(--spacing-md);
+    min-height: auto;
+    padding: var(--spacing-xl) var(--spacing-md);
+  }
+
+  .hero-inner {
+    gap: 0;
+  }
+
+  .hero-visual {
+    display: none;
   }
 
   .hero-actions {
     flex-direction: column;
     align-items: flex-start;
+    gap: var(--spacing-md);
+    margin: var(--spacing-lg) 0;
+  }
+
+  .hero-meta {
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-lg);
+    flex-wrap: wrap;
+  }
+
+  .hero-meta-divider {
+    width: 24px;
   }
 
   .hero .btn-primary,
@@ -818,22 +842,29 @@ main {
     padding: var(--spacing-md) var(--spacing-sm);
   }
 
+  .brand {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    flex-shrink: 0;
+  }
+
   .brand-text {
     font-size: 0.85rem;
+    line-height: 1.2;
   }
 
   .nav-cta {
     padding: var(--spacing-xs) var(--spacing-sm);
     font-size: 0.65rem;
-  }
-
-  .hero {
-    min-height: auto;
-    padding: var(--spacing-2xl) var(--spacing-md);
+    white-space: nowrap;
   }
 
   .hero h1 {
-    font-size: 2rem;
+    font-size: clamp(2.2rem, 9vw, 2.75rem);
   }
 
   .story-aside {
