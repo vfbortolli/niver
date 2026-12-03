@@ -1,0 +1,303 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RSVP FORM STYLES — Editorial, minimalista
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.form-card {
+  background: var(--color-cream);
+  border: 1px solid var(--color-gray-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+}
+
+.form-card:focus-within {
+  border-color: var(--color-ocre);
+  box-shadow: var(--shadow-md);
+}
+
+.form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--color-gray-light);
+  gap: var(--spacing-md);
+}
+
+.form-heading span:first-child {
+  font-size: var(--size-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-gray-warm);
+}
+
+.form-heading span:last-child {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--color-ocre);
+  flex-shrink: 0;
+}
+
+/* Form Labels */
+.form-card label {
+  display: block;
+  font-size: var(--size-small);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-black-ink);
+  margin-bottom: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.form-card label:first-of-type {
+  margin-top: 0;
+}
+
+.optional {
+  float: right;
+  font-weight: 400;
+  color: var(--color-gray-warm);
+  font-size: var(--size-xs);
+  letter-spacing: 0.08em;
+}
+
+/* Form Inputs */
+.form-card input[type="text"],
+.form-card input[type="email"],
+.form-card input[type="tel"],
+.form-card textarea,
+.form-card select {
+  width: 100%;
+  padding: var(--spacing-md) 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-gray-light);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  color: var(--color-black-ink);
+  transition: all var(--transition-normal);
+  resize: none;
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-card input::placeholder,
+.form-card textarea::placeholder,
+.form-card select::placeholder {
+  color: var(--color-gray-warm);
+  opacity: 0.6;
+}
+
+.form-card input:focus,
+.form-card textarea:focus,
+.form-card select:focus {
+  outline: none;
+  border-bottom-color: var(--color-blue-anil);
+  color: var(--color-black-ink);
+}
+
+.form-card input:focus::placeholder,
+.form-card textarea:focus::placeholder {
+  opacity: 0;
+}
+
+/* Form Fieldset */
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 var(--spacing-lg);
+}
+
+fieldset legend {
+  display: block;
+  font-size: var(--size-small);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--color-black-ink);
+  margin-bottom: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+fieldset:first-of-type legend {
+  margin-top: 0;
+}
+
+/* Radio & Checkbox Options */
+.radio-options,
+.checkbox-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.radio-option,
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-gray-light);
+  border-radius: var(--radius-sm);
+  font-size: var(--size-small);
+  font-weight: 500;
+  color: var(--color-black-ink);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  background: transparent;
+}
+
+.form-card .radio-option,
+.form-card .checkbox-option {
+  margin: 0;
+}
+
+.radio-option:hover,
+.checkbox-option:hover {
+  border-color: var(--color-ocre);
+  background: var(--color-paper);
+}
+
+.radio-option input,
+.checkbox-option input {
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--color-green-deep);
+}
+
+.radio-option input[type="radio"]:checked ~ label,
+.checkbox-option input[type="checkbox"]:checked ~ label {
+  font-weight: 600;
+  color: var(--color-green-deep);
+}
+
+/* Submit Button */
+.form-submit {
+  width: 100%;
+  padding: var(--spacing-md) var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+  background: var(--color-green-deep);
+  color: var(--color-cream);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: var(--size-small);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.form-submit:hover {
+  background: var(--color-blue-anil);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.form-submit:active {
+  transform: translateY(0);
+}
+
+.form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Error Messages */
+.form-error {
+  color: var(--color-terracota);
+  font-size: var(--size-small);
+  line-height: 1.6;
+  margin: var(--spacing-sm) 0 var(--spacing-md);
+  padding: var(--spacing-sm);
+  border-left: 3px solid var(--color-terracota);
+  padding-left: var(--spacing-md);
+  display: block;
+}
+
+/* Form Footnote */
+.form-footnote {
+  margin-top: var(--spacing-md);
+  font-size: var(--size-xs);
+  color: var(--color-gray-warm);
+  line-height: 1.6;
+}
+
+/* Success Card */
+.success-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-green-light);
+  border: 1px solid var(--color-green-deep);
+  border-radius: var(--radius-md);
+  animation: slideInRight var(--transition-slow) ease-out;
+}
+
+.success-card span {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--color-green-deep);
+  line-height: 1;
+}
+
+.success-card h3 {
+  font-size: var(--size-h3);
+  color: var(--color-green-deep);
+  margin: 0;
+}
+
+.success-card p {
+  color: var(--color-green-deep);
+  font-size: var(--size-small);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.form-reset {
+  margin-top: var(--spacing-md);
+  background: none;
+  border: none;
+  color: var(--color-terracota);
+  font-weight: 600;
+  font-size: var(--size-small);
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color var(--transition-normal);
+  padding: 0;
+}
+
+.form-reset:hover {
+  color: var(--color-ocre);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVO
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  .form-card {
+    padding: var(--spacing-md);
+  }
+
+  .radio-options,
+  .checkbox-options {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .radio-option,
+  .checkbox-option {
+    width: 100%;
+  }
+
+  .form-submit {
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+}

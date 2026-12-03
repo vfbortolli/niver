@@ -67,13 +67,13 @@ export default function RsvpForm() {
     <form className="form-card" onSubmit={submit}>
       <div className="form-heading"><span>CONFIRMAÇÃO DE PRESENÇA</span><span>✳</span></div>
       <label htmlFor="name">Como você se chama?</label>
-      <input id="name" name="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome completo" required minLength={2} maxLength={100} />
+      <input id="name" name="name" type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Seu nome completo" required minLength={2} maxLength={100} />
       <fieldset><legend>Você vem celebrar com a gente?</legend><div className="radio-options">
         {([["sim", "Sim, eu vou!"], ["nao", "Não vou poder"], ["talvez", "Ainda não sei"]] as const).map(([value, label]) => <label className="radio-option" key={value}><input type="radio" name="attendance" value={value} checked={attendance === value} onChange={() => { setAttendance(value); if (value === "nao") setCompanion(false); }} required /><span>{label}</span></label>)}
       </div></fieldset>
       {attendance && attendance !== "nao" && <label className="checkbox-option"><input type="checkbox" checked={companion} onChange={(event) => setCompanion(event.target.checked)} /> Vou levar um acompanhante</label>}
       <label htmlFor="song">Que samba não pode faltar? <span className="optional">OPCIONAL</span></label>
-      <input id="song" name="song" value={song} onChange={(event) => setSong(event.target.value)} maxLength={200} placeholder="Música, artista ou os dois" />
+      <input id="song" name="song" type="text" value={song} onChange={(event) => setSong(event.target.value)} maxLength={200} placeholder="Música, artista ou os dois" />
       {message && <p className="form-error" role="alert">{message}</p>}
       <button className="button button-dark form-submit" type="submit" disabled={busy}>{busy ? "Enviando..." : "Enviar minha resposta"} <span>↗</span></button>
       <p className="form-footnote">Suas informações serão usadas para organizar a festa.</p>

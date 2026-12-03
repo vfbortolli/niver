@@ -51,7 +51,10 @@ export default function AdminPage() {
         setResponses(data ?? []);
         setLoading(false);
       } catch (loadError) {
-        console.error("Erro ao carregar painel:", loadError);
+        const errorMessage = typeof loadError === "object" && loadError !== null && "message" in loadError && typeof loadError.message === "string"
+          ? loadError.message
+          : String(loadError);
+        console.error("Erro ao carregar painel:", errorMessage);
         if (active) {
           setError("Não foi possível carregar o painel. Confira a configuração e tente novamente.");
           setLoading(false);

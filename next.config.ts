@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async headers() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl) : null;
+    if (supabaseOrigin && !["http:", "https:"].includes(supabaseOrigin.protocol)) {
+      throw new Error("NEXT_PUBLIC_SUPABASE_URL deve usar HTTP ou HTTPS.");
+    }
+    const unsafeEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+    const supabaseConnect = supabaseOrigin ? ` ${supabaseOrigin.origin}` : "";
     return [
       {
         source: "/(.*)",
@@ -32,7 +39,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://js.recaptcha.net https://www.google.com; frame-src https://www.google.com/recaptcha/",
+              `default-src 'self'; script-src 'self' 'unsafe-inline'${unsafeEval} https://cdn.jsdelivr.net https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://js.recaptcha.net https://www.google.com${supabaseConnect}; frame-src https://www.google.com/recaptcha/`,
           },
         ],
       },

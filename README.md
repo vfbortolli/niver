@@ -18,6 +18,8 @@ Use Node.js 24 LTS (os testes executam TypeScript diretamente no Node).
 
 No deploy, configure as mesmas variáveis de ambiente públicas **antes do build**. Login não concede acesso automaticamente: a conta também precisa constar em `admin_users`. O Supabase aplica a autorização no banco, não apenas na interface.
 
+A CSP permite conexões apenas com a origem configurada em `NEXT_PUBLIC_SUPABASE_URL`. Após alterar a URL, reinicie o servidor de desenvolvimento ou gere um novo build.
+
 ## Medidas de Segurança
 
 - **Rate Limiting**: 3 submissões por IP por hora (bloqueia por 1h após limite)
