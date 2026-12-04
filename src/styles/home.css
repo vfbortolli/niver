@@ -481,6 +481,7 @@ main {
   background: var(--color-green-deep);
   color: var(--color-cream);
   padding: var(--spacing-3xl) var(--spacing-lg);
+  scroll-margin-top: 100px;
 }
 
 .details-inner {
@@ -807,10 +808,18 @@ main {
     display: none;
   }
 
-  .nav-cta {
-    margin-left: auto;
+  .nav-details {
+    display: block;
+    background: var(--color-green-deep);
+    color: var(--color-cream);
     padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-sm);
     font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .nav-cta {
+    display: none;
   }
 
   .hero {
@@ -898,10 +907,9 @@ main {
     line-height: 1.2;
   }
 
-  .nav-cta {
+  .nav-details {
     padding: var(--spacing-xs) var(--spacing-sm);
     font-size: 0.65rem;
-    white-space: nowrap;
   }
 
   .hero h1 {

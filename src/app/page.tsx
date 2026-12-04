@@ -13,7 +13,7 @@ export default function Home() {
           </a>
           <nav className="nav" aria-label="Navegação principal">
             <a href="#historia" className="nav-link">A história</a>
-            <a href="#detalhes" className="nav-link">O encontro</a>
+            <a href="#detalhes" className="nav-link nav-details">O encontro</a>
             <a href="#rsvp" className="nav-cta">Confirmar presença</a>
           </nav>
         </div>
@@ -25,9 +25,9 @@ export default function Home() {
           <div className="hero-content">
             <div className="eyebrow hero-eyebrow">
               <span className="eyebrow-dot" />
-              Um convite para celebrar
+              Uma noite de brasilidades
             </div>
-            <h1>Uma noite<br />de <em>brasilidades.</em></h1>
+            <h1>Meu aniversário<br />de <em>40 anos.</em></h1>
             <p className="hero-subtitle">
               Um samba, uma mesa cheia e as pessoas que fazem a vida valer a festa. Falta só você.
             </p>
@@ -117,7 +117,7 @@ export default function Home() {
 
               <p>E quando dá, viajo. Não importa muito pra onde: pelo Brasil ou fora dele, o que me move é conhecer — cultura, culinária, gente. Mas confesso: tenho uma paixão teimosa pelo meu país e pela riqueza da nossa cultura. É dela que eu nunca canso.</p>
 
-              <p>Então, quando chegou a hora de fazer meu aniversário, a resposta foi óbvia: junta tudo num lugar só. O samba, a caipirinha, o chopp gelado, a comidinha de boteco, os amigos, a família, o Brasil. Essa festa é a minha vida em forma de noite: caminhos que se cruzam, gente que se encontra, e um samba tocando ao fundo.</p>
+              <p>Então, quando chegou a hora de comemorar meus 40 anos, a resposta foi óbvia: junta tudo num lugar só. O samba, a caipirinha, o chopp gelado, a comidinha de boteco, os amigos, a família, o Brasil. Essa festa é a minha vida em forma de noite: caminhos que se cruzam, gente que se encontra, e um samba tocando ao fundo.</p>
 
               <p className="signoff">Você é parte dessa história. Vem.</p>
             </article>
