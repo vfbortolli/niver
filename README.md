@@ -6,7 +6,7 @@ Convite e RSVP em Next.js + Supabase. O formulário é público; o painel `/admi
 
 Use Node.js 24 LTS (os testes executam TypeScript diretamente no Node).
 
-1. Crie um projeto Supabase e execute [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor de um banco novo. Em seguida, execute uma única vez [`supabase/migrations/20261203183000_guest_list.sql`](supabase/migrations/20261203183000_guest_list.sql). Os scripts criam as tabelas e políticas; não os execute novamente sobre tabelas existentes.
+1. Crie um projeto Supabase e execute [`supabase/schema.sql`](supabase/schema.sql) no SQL Editor de um banco novo. Em seguida, execute uma única vez [`supabase/migrations/20261203183000_guest_list.sql`](supabase/migrations/20261203183000_guest_list.sql) e [`supabase/migrations/20261204154700_expenses.sql`](supabase/migrations/20261204154700_expenses.sql). Os scripts criam as tabelas e políticas; não os execute novamente sobre tabelas existentes.
 2. Copie `.env.example` para `.env.local` e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` com a URL e a chave **publishable** (ou a chave legada `anon`) do projeto. Nunca use a chave `service_role` no navegador.
 3. Em Authentication > Users, crie ou use o usuário do anfitrião. No SQL Editor, autorize seu UUID:
 
@@ -21,7 +21,11 @@ No deploy, configure as mesmas variáveis de ambiente públicas **antes do build
 
 No painel, o anfitrião pode cadastrar uma resposta de presença em nome de outra pessoa, com uma sugestão de música opcional. O cadastro manual não utiliza o limite de envios do formulário público.
 
-Para bancos já existentes, execute apenas a migração de convidados mencionada acima. Ela carrega a lista inicial atualizada, inclusive nomes repetidos, e restringe o acesso aos administradores. No painel, abra a lista para adicionar ou remover convidados e vincular respostas manualmente. Os nomes semelhantes são apenas sugestões; uma resposta pode ser vinculada a um convidado por vez. Remover um convidado ou desfazer um vínculo não apaga a resposta. Alterações posteriores são feitas no painel, não no arquivo de texto.
+Para bancos já existentes, execute a migração de convidados mencionada acima caso ela ainda não tenha sido aplicada e execute uma única vez [`supabase/migrations/20261204154700_expenses.sql`](supabase/migrations/20261204154700_expenses.sql) para habilitar o controle de custos. No painel, abra a lista para adicionar ou remover convidados e vincular respostas manualmente. Os nomes semelhantes são apenas sugestões; uma resposta pode ser vinculada a um convidado por vez. Remover um convidado ou desfazer um vínculo não apaga a resposta. Alterações posteriores são feitas no painel, não no arquivo de texto.
+
+No controle de custos, registre o tipo, o valor e uma descrição opcional de cada despesa. O painel soma os valores automaticamente; somente administradores autorizados podem consultar e alterar esses dados.
+
+No painel, copie para o WhatsApp a lista completa de convidados, separada por grupo, ou a lista de confirmados (todas as respostas com presença "sim", inclusive sem vínculo). A busca e o filtro de convidados não alteram a lista copiada. Se a cópia automática não estiver disponível, abra o texto e copie-o manualmente.
 
 A CSP permite conexões apenas com a origem configurada em `NEXT_PUBLIC_SUPABASE_URL`. Após alterar a URL, reinicie o servidor de desenvolvimento ou gere um novo build.
 

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { normalizeName, suggestResponses, type Guest, type GuestGroup } from "@/lib/guests";
 import type { Attendance, Rsvp } from "@/lib/rsvp";
 import { supabase } from "@/lib/supabase";
+import { formatGuestsForWhatsApp } from "@/lib/whatsapp-export";
+import WhatsAppExport from "@/components/whatsapp-export";
 
 const labels: Record<Attendance, string> = { sim: "Sim", nao: "Não", talvez: "Talvez" };
 const columns = "id, name, guest_group, rsvp_id";
@@ -157,6 +159,7 @@ export default function AdminGuests({ responses }: { responses: Rsvp[] }) {
     {error && <p className="form-error" role="alert">{error}</p>}
     {loaded && <>
       <p className="guest-counts">{guests.length} convidados · {usedIds.size} com resposta vinculada · {unlinkedResponses.length} respostas sem vínculo</p>
+      <WhatsAppExport label="convidados" text={formatGuestsForWhatsApp(guests)} />
       {unlinkedResponses.length > 0 && <details className="guest-match guest-unlinked">
         <summary>Ver respostas sem vínculo</summary>
         <ul>{unlinkedResponses.map((response) => <li key={response.id}>{responseLabel(response)}</li>)}</ul>

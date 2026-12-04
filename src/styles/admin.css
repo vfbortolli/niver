@@ -184,6 +184,39 @@ tr:hover {
   margin-top: var(--spacing-md);
 }
 
+.whatsapp-export {
+  margin: var(--spacing-md) 0;
+}
+
+.whatsapp-export details {
+  margin-top: var(--spacing-sm);
+}
+
+.whatsapp-export summary {
+  color: var(--color-green-deep);
+  cursor: pointer;
+  font-size: var(--size-small);
+  font-weight: 700;
+}
+
+.whatsapp-export textarea {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border: 1px solid var(--color-gray-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  color: var(--color-black-ink);
+  font: inherit;
+}
+
+.whatsapp-export p {
+  margin-top: var(--spacing-sm);
+  font-size: var(--size-small);
+}
+
 .guest-filters {
   display: flex;
   flex-wrap: wrap;
@@ -269,13 +302,111 @@ tr:hover {
   margin: var(--spacing-sm) 0 0 var(--spacing-md);
 }
 
+.admin-expenses {
+  margin: var(--spacing-2xl) 0;
+}
+
+.admin-expenses > p:not(.form-error) {
+  color: var(--color-gray-warm);
+  font-size: var(--size-small);
+}
+
+.expense-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-md);
+  margin: var(--spacing-lg) 0;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-left: 4px solid var(--color-ocre);
+  background: var(--color-paper);
+}
+
+.expense-total span {
+  color: var(--color-gray-warm);
+  font-size: var(--size-small);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.expense-total strong {
+  color: var(--color-green-deep);
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+
+.expense-form {
+  display: grid;
+  max-width: 700px;
+  gap: 0 var(--spacing-md);
+  margin: var(--spacing-lg) 0;
+}
+
+.expense-form .form-heading,
+.expense-form .form-error,
+.expense-form-actions {
+  grid-column: 1 / -1;
+}
+
+.expense-form input[type="number"] {
+  width: 100%;
+  padding: var(--spacing-md) 0;
+  margin-bottom: var(--spacing-lg);
+  border: 0;
+  border-bottom: 1px solid var(--color-gray-light);
+  background: transparent;
+  color: var(--color-black-ink);
+  font: inherit;
+}
+
+.expense-form input:focus,
+.expense-form select:focus {
+  outline: 2px solid var(--color-ocre);
+  outline-offset: 2px;
+}
+
+.expense-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.expense-cancel,
+.expense-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--color-green-deep);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.expense-actions {
+  white-space: nowrap;
+}
+
+.expense-actions button + button {
+  margin-left: var(--spacing-sm);
+  color: var(--color-terracota);
+}
+
+.expense-cancel:disabled,
+.expense-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
    RESPONSIVO
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @media (min-width: 900px) {
   .admin-rsvp-form,
-  .guest-add {
+  .guest-add,
+  .expense-form {
     display: grid;
     max-width: none;
     gap: var(--spacing-xs) var(--spacing-md);
@@ -293,15 +424,21 @@ tr:hover {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
   }
 
+  .expense-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(160px, 0.7fr) auto;
+  }
+
   .admin-rsvp-form > .form-heading,
-  .guest-add > .form-heading {
+  .guest-add > .form-heading,
+  .expense-form > .form-heading {
     grid-column: 1 / -1;
     margin: 0 0 var(--spacing-xs);
     padding-bottom: var(--spacing-xs);
   }
 
   .admin-rsvp-form > label,
-  .guest-add > label {
+  .guest-add > label,
+  .expense-form > label {
     grid-row: 2;
     margin: 0;
   }
@@ -352,6 +489,30 @@ tr:hover {
     grid-column: 2;
   }
 
+  .expense-form > label[for="expense-category"],
+  .expense-form > #expense-category {
+    grid-column: 1;
+  }
+
+  .expense-form > label[for="expense-description"],
+  .expense-form > #expense-description {
+    grid-column: 2;
+  }
+
+  .expense-form > label[for="expense-amount"],
+  .expense-form > #expense-amount {
+    grid-column: 3;
+  }
+
+  .expense-form > select,
+  .expense-form > input[type="text"],
+  .expense-form > input[type="number"] {
+    grid-row: 3;
+    min-width: 0;
+    margin: 0;
+    padding: var(--spacing-sm) 0;
+  }
+
   .admin-rsvp-form > .form-submit,
   .guest-add > .guest-action {
     grid-row: 3;
@@ -367,6 +528,12 @@ tr:hover {
 
   .guest-add > .guest-action {
     grid-column: 3;
+  }
+
+  .expense-form-actions {
+    grid-column: 4;
+    grid-row: 3;
+    align-items: center;
   }
 
   .admin-rsvp-form > p {
