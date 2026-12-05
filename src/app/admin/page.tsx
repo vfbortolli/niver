@@ -8,10 +8,158 @@ import AdminGuests from "@/components/admin-guests";
 import AdminExpenses from "@/components/admin-expenses";
 import WhatsAppExport from "@/components/whatsapp-export";
 import { supabase } from "@/lib/supabase";
-import type { Attendance, Rsvp } from "@/lib/rsvp";
+import { prepareRsvp, type Attendance, type Rsvp } from "@/lib/rsvp";
 import { formatConfirmedForWhatsApp } from "@/lib/whatsapp-export";
 
 const labels: Record<Attendance, string> = { sim: "Sim", nao: "Não", talvez: "Talvez" };
+
+function RsvpRow({ response, onCreated, onUpdated }: {
+  response: Rsvp;
+  onCreated: (response: Rsvp) => void;
+  onUpdated: (response: Rsvp) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState(response.name);
+  const [attendance, setAttendance] = useState<Attendance>(response.attendance);
+  const [song, setSong] = useState(response.song ?? "");
+  const [newName, setNewName] = useState("");
+  const [newAttendance, setNewAttendance] = useState<Attendance>(response.attendance);
+  const [newSong, setNewSong] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  function startEditing() {
+    setName(response.name);
+    setAttendance(response.attendance);
+    setSong(response.song ?? "");
+    setError("");
+    setSuccess("");
+    setEditing(true);
+  }
+
+  function startAdding() {
+    setNewName("");
+    setNewAttendance(response.attendance);
+    setNewSong("");
+    setError("");
+    setSuccess("");
+    setAdding(true);
+  }
+
+  async function save() {
+    let updated;
+    try {
+      updated = prepareRsvp({ name, attendance, song });
+    } catch (validationError) {
+      setError(validationError instanceof Error ? validationError.message : "Confira os dados informados.");
+      return;
+    }
+    if (!supabase) {
+      setError("O Supabase não está configurado.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      const { data, error: updateError } = await supabase.from("rsvps")
+        .update(updated).eq("id", response.id).select("id, created_at, name, attendance, song").single();
+      if (updateError) throw updateError;
+      onUpdated(data);
+      setEditing(false);
+      setSuccess("Salvo.");
+    } catch (updateError) {
+      console.error("Erro ao atualizar confirmação:", updateError);
+      setError("Não foi possível salvar. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function addPerson() {
+    let newResponse;
+    try {
+      newResponse = prepareRsvp({ name: newName, attendance: newAttendance, song: newSong });
+    } catch (validationError) {
+      setError(validationError instanceof Error ? validationError.message : "Confira os dados informados.");
+      return;
+    }
+    if (!supabase) {
+      setError("O Supabase não está configurado.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      const { data, error: insertError } = await supabase.from("rsvps")
+        .insert(newResponse).select("id, created_at, name, attendance, song").single();
+      if (insertError) throw insertError;
+      onCreated(data);
+      setAdding(false);
+      setSuccess("Pessoa adicionada como nova confirmação.");
+    } catch (insertError) {
+      console.error("Erro ao adicionar confirmação:", insertError);
+      setError("Não foi possível adicionar a pessoa. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function cancelEditing() {
+    setEditing(false);
+    setError("");
+  }
+
+  return <>
+    <tr>
+      <td>{editing
+        ? <input className="rsvp-edit-input" aria-label="Nome da confirmação" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={100} />
+        : response.name}</td>
+      <td>{editing
+        ? <select className="rsvp-edit-input" aria-label="Presença" value={attendance} onChange={(event) => {
+          const value = event.target.value;
+          if (value === "sim" || value === "nao" || value === "talvez") setAttendance(value);
+        }}>
+          {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+        : labels[response.attendance]}</td>
+      <td>{editing
+        ? <input className="rsvp-edit-input" aria-label="Sugestão de samba" value={song} onChange={(event) => setSong(event.target.value)} maxLength={200} />
+        : response.song || "—"}</td>
+      <td>{new Date(response.created_at).toLocaleString("pt-BR")}</td>
+      <td><div className="rsvp-row-actions">
+        {editing ? <>
+          <button type="button" className="guest-action" onClick={save} disabled={busy}>{busy ? "Salvando..." : "Salvar"}</button>
+          <button type="button" className="rsvp-cancel" onClick={cancelEditing} disabled={busy}>Cancelar</button>
+        </> : adding ? <span>Nova pessoa abaixo</span> : <>
+          <button type="button" className="rsvp-edit" onClick={startEditing}>Editar</button>
+          <button type="button" className="rsvp-edit" onClick={startAdding}>Adicionar pessoa</button>
+        </>}
+        {!adding && error && <span className="form-error" role="alert">{error}</span>}
+        {success && <span className="rsvp-success" role="status">{success}</span>}
+      </div></td>
+    </tr>
+    {adding && <tr className="rsvp-add-row">
+      <td><input className="rsvp-edit-input" aria-label="Nome da nova pessoa" value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Nome da pessoa" required minLength={2} maxLength={100} /></td>
+      <td><select className="rsvp-edit-input" aria-label="Presença da nova pessoa" value={newAttendance} onChange={(event) => {
+        const value = event.target.value;
+        if (value === "sim" || value === "nao" || value === "talvez") setNewAttendance(value);
+      }}>
+        {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select></td>
+      <td><input className="rsvp-edit-input" aria-label="Sugestão de samba da nova pessoa" value={newSong} onChange={(event) => setNewSong(event.target.value)} maxLength={200} placeholder="Opcional" /></td>
+      <td>Nova confirmação</td>
+      <td><div className="rsvp-row-actions">
+        <button type="button" className="guest-action" onClick={addPerson} disabled={busy}>{busy ? "Adicionando..." : "Adicionar"}</button>
+        <button type="button" className="rsvp-cancel" onClick={() => { setAdding(false); setError(""); }} disabled={busy}>Cancelar</button>
+        {error && <span className="form-error" role="alert">{error}</span>}
+      </div></td>
+    </tr>}
+  </>;
+}
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
@@ -122,7 +270,9 @@ export default function AdminPage() {
       <AdminGuests responses={responses} />
       <h2>Respostas <span>({responses.length})</span></h2>
       <WhatsAppExport label="confirmados" text={formatConfirmedForWhatsApp(responses)} />
-      {responses.length === 0 ? <p>Ainda não há respostas.</p> : <div className="table-scroll"><table><thead><tr><th>Nome</th><th>Presença</th><th>Sugestão de samba</th><th>Recebido em</th></tr></thead><tbody>{responses.map((r) => <tr key={r.id}><td>{r.name}</td><td>{labels[r.attendance]}</td><td>{r.song || "—"}</td><td>{new Date(r.created_at).toLocaleString("pt-BR")}</td></tr>)}</tbody></table></div>}
+      {responses.length === 0 ? <p>Ainda não há respostas.</p> : <div className="table-scroll"><table><thead><tr><th>Nome</th><th>Presença</th><th>Sugestão de samba</th><th>Recebido em</th><th>Ações</th></tr></thead><tbody>{responses.map((response) => <RsvpRow key={response.id} response={response}
+        onCreated={(created) => setResponses((current) => [created, ...current])}
+        onUpdated={(updated) => setResponses((current) => current.map((item) => item.id === updated.id ? updated : item))} />)}</tbody></table></div>}
     </>}
   </main>;
 }

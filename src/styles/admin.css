@@ -137,6 +137,57 @@ td {
   color: var(--color-black-ink);
 }
 
+.rsvp-edit-input {
+  width: 100%;
+  min-width: 120px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-gray-light);
+  border-radius: var(--radius-sm);
+  background: var(--color-cream);
+  color: var(--color-black-ink);
+  font: inherit;
+}
+
+.rsvp-edit-input:focus {
+  outline: 2px solid var(--color-ocre);
+  outline-offset: 2px;
+}
+
+.rsvp-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.rsvp-edit,
+.rsvp-cancel {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-green-deep);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rsvp-cancel {
+  color: var(--color-terracota);
+}
+
+.rsvp-edit:disabled,
+.rsvp-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rsvp-success {
+  color: var(--color-green-deep);
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
+
 tr:last-child td {
   border-bottom: none;
 }
