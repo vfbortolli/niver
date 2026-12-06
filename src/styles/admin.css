@@ -204,6 +204,19 @@ tr:hover {
   font-weight: 600;
 }
 
+.guest-potential {
+  margin: var(--spacing-md) 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-left: 3px solid var(--color-ocre);
+  background: var(--color-paper);
+  color: var(--color-gray-warm);
+  font-size: var(--size-small);
+}
+
+.guest-potential strong {
+  color: var(--color-green-deep);
+}
+
 .guest-add {
   max-width: 480px;
   margin: var(--spacing-lg) 0;

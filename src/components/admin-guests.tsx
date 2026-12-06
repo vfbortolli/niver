@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { normalizeName, suggestResponses, type Guest, type GuestGroup } from "@/lib/guests";
+import { countGuestAttendance, normalizeName, suggestResponses, type Guest, type GuestGroup } from "@/lib/guests";
 import type { Attendance, Rsvp } from "@/lib/rsvp";
 import { supabase } from "@/lib/supabase";
 import { formatGuestsForWhatsApp } from "@/lib/whatsapp-export";
@@ -151,6 +151,8 @@ export default function AdminGuests({ responses }: { responses: Rsvp[] }) {
 
   const usedIds = new Set(guests.flatMap((guest) => guest.rsvp_id ? [guest.rsvp_id] : []));
   const unlinkedResponses = responses.filter((response) => !usedIds.has(response.id));
+  const attendanceCounts = countGuestAttendance(guests, responses);
+  const potentialAttendance = attendanceCounts.confirmed + attendanceCounts.maybe + attendanceCounts.unanswered;
   const filtered = guests.filter((guest) => normalizeName(guest.name).includes(normalizeName(search)) && (!onlyUnlinked || !guest.rsvp_id));
   return <section className="admin-guests" aria-labelledby="guests-heading">
     <h2 id="guests-heading">Lista de convidados</h2>
@@ -159,6 +161,8 @@ export default function AdminGuests({ responses }: { responses: Rsvp[] }) {
     {error && <p className="form-error" role="alert">{error}</p>}
     {loaded && <>
       <p className="guest-counts">{guests.length} convidados · {usedIds.size} com resposta vinculada · {unlinkedResponses.length} respostas sem vínculo</p>
+      <p className="guest-counts">Entre os convidados: {attendanceCounts.confirmed} confirmados · {attendanceCounts.declined} disseram que não vão · {attendanceCounts.maybe} talvez · {attendanceCounts.unanswered} sem resposta</p>
+      <p className="guest-potential">Potencial máximo de público: <strong>{potentialAttendance}</strong> pessoas, contando quem confirmou, quem está em dúvida e quem ainda não respondeu.</p>
       <WhatsAppExport label="convidados" text={formatGuestsForWhatsApp(guests)} />
       {unlinkedResponses.length > 0 && <details className="guest-match guest-unlinked">
         <summary>Ver respostas sem vínculo</summary>

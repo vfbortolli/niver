@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { normalizeName, suggestResponses } from "../src/lib/guests.ts";
+import { countGuestAttendance, normalizeName, suggestResponses } from "../src/lib/guests.ts";
 import type { Rsvp } from "../src/lib/rsvp.ts";
 
 const responses: Rsvp[] = [
@@ -9,6 +9,22 @@ const responses: Rsvp[] = [
   { id: "3", name: "Joana", attendance: "nao", song: null, created_at: "2026-01-01" },
   { id: "4", name: "Bimba", attendance: "sim", song: null, created_at: "2026-01-01" },
 ];
+
+test("conta respostas vinculadas por situação e trata o restante como sem resposta", () => {
+  const guests = [
+    { id: "g1", name: "Ana", guest_group: "Aniversário", rsvp_id: "1" },
+    { id: "g2", name: "Bia", guest_group: "Aniversário", rsvp_id: "3" },
+    { id: "g3", name: "Caio", guest_group: "Família Aniversário", rsvp_id: "2" },
+    { id: "g4", name: "Dani", guest_group: "Aniversário", rsvp_id: null },
+    { id: "g5", name: "Eva", guest_group: "Aniversário", rsvp_id: "missing" },
+  ] as const;
+  assert.deepEqual(countGuestAttendance([...guests], responses), {
+    confirmed: 1,
+    declined: 1,
+    maybe: 1,
+    unanswered: 2,
+  });
+});
 
 test("normaliza acentos e pontuação para a busca", () => {
   assert.equal(normalizeName("  João - Silva "), "joao silva");

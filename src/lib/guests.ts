@@ -9,6 +9,25 @@ export type Guest = {
   rsvp_id: string | null;
 };
 
+export type GuestAttendanceCounts = {
+  confirmed: number;
+  declined: number;
+  maybe: number;
+  unanswered: number;
+};
+
+export function countGuestAttendance(guests: Guest[], responses: Rsvp[]): GuestAttendanceCounts {
+  const responsesById = new Map(responses.map((response) => [response.id, response]));
+  return guests.reduce<GuestAttendanceCounts>((counts, guest) => {
+    const response = guest.rsvp_id ? responsesById.get(guest.rsvp_id) : undefined;
+    if (!response) counts.unanswered += 1;
+    else if (response.attendance === "sim") counts.confirmed += 1;
+    else if (response.attendance === "nao") counts.declined += 1;
+    else counts.maybe += 1;
+    return counts;
+  }, { confirmed: 0, declined: 0, maybe: 0, unanswered: 0 });
+}
+
 export function normalizeName(name: string) {
   return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
