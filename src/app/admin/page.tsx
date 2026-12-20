@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import AdminRsvpForm from "@/components/admin-rsvp-form";
@@ -8,10 +8,46 @@ import AdminGuests from "@/components/admin-guests";
 import AdminExpenses from "@/components/admin-expenses";
 import WhatsAppExport from "@/components/whatsapp-export";
 import { supabase } from "@/lib/supabase";
+import { normalizeName } from "@/lib/guests";
 import { prepareRsvp, type Attendance, type Rsvp } from "@/lib/rsvp";
 import { formatConfirmedForWhatsApp } from "@/lib/whatsapp-export";
 
 const labels: Record<Attendance, string> = { sim: "Sim", nao: "Não", talvez: "Talvez" };
+const tabs = [
+  { id: "respostas", label: "Respostas" },
+  { id: "convidados", label: "Convidados" },
+  { id: "custos", label: "Custos" },
+] as const;
+type TabId = (typeof tabs)[number]["id"];
+type Filter = Attendance | "todas";
+
+function subscribeToHash(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function useTimedMessage() {
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+  return [message, setMessage] as const;
+}
+
+function AttendanceBadge({ value }: { value: Attendance }) {
+  return <span className={`attendance-badge attendance-${value}`}>{labels[value]}</span>;
+}
+
+function AttendanceSelect({ value, onChange, label }: { value: Attendance; onChange: (value: Attendance) => void; label: string }) {
+  return <select className="rsvp-edit-input" aria-label={label} value={value} onChange={(event) => {
+    const next = event.target.value;
+    if (next === "sim" || next === "nao" || next === "talvez") onChange(next);
+  }}>
+    {Object.entries(labels).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
+  </select>;
+}
 
 function RsvpRow({ response, onCreated, onUpdated }: {
   response: Rsvp;
@@ -28,7 +64,7 @@ function RsvpRow({ response, onCreated, onUpdated }: {
   const [newSong, setNewSong] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useTimedMessage();
 
   function startEditing() {
     setName(response.name);
@@ -36,6 +72,7 @@ function RsvpRow({ response, onCreated, onUpdated }: {
     setSong(response.song ?? "");
     setError("");
     setSuccess("");
+    setAdding(false);
     setEditing(true);
   }
 
@@ -45,6 +82,7 @@ function RsvpRow({ response, onCreated, onUpdated }: {
     setNewSong("");
     setError("");
     setSuccess("");
+    setEditing(false);
     setAdding(true);
   }
 
@@ -69,7 +107,7 @@ function RsvpRow({ response, onCreated, onUpdated }: {
       if (updateError) throw updateError;
       onUpdated(data);
       setEditing(false);
-      setSuccess("Salvo.");
+      setSuccess("Salvo ✓");
     } catch (updateError) {
       console.error("Erro ao atualizar confirmação:", updateError);
       setError("Não foi possível salvar. Tente novamente.");
@@ -99,7 +137,7 @@ function RsvpRow({ response, onCreated, onUpdated }: {
       if (insertError) throw insertError;
       onCreated(data);
       setAdding(false);
-      setSuccess("Pessoa adicionada como nova confirmação.");
+      setSuccess("Acompanhante adicionado ✓");
     } catch (insertError) {
       console.error("Erro ao adicionar confirmação:", insertError);
       setError("Não foi possível adicionar a pessoa. Tente novamente.");
@@ -108,56 +146,102 @@ function RsvpRow({ response, onCreated, onUpdated }: {
     }
   }
 
-  function cancelEditing() {
+  function cancel() {
     setEditing(false);
+    setAdding(false);
     setError("");
   }
 
+  function handleKeys(action: () => void) {
+    return (event: KeyboardEvent) => {
+      if (event.key === "Enter" && !busy) {
+        event.preventDefault();
+        action();
+      } else if (event.key === "Escape") {
+        cancel();
+      }
+    };
+  }
+
   return <>
-    <tr>
-      <td>{editing
-        ? <input className="rsvp-edit-input" aria-label="Nome da confirmação" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={100} />
-        : response.name}</td>
-      <td>{editing
-        ? <select className="rsvp-edit-input" aria-label="Presença" value={attendance} onChange={(event) => {
-          const value = event.target.value;
-          if (value === "sim" || value === "nao" || value === "talvez") setAttendance(value);
-        }}>
-          {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-        : labels[response.attendance]}</td>
-      <td>{editing
+    <tr className={editing ? "rsvp-row-editing" : undefined} onKeyDown={editing ? handleKeys(save) : undefined}>
+      <td data-label="Nome">{editing
+        ? <input className="rsvp-edit-input" aria-label="Nome da confirmação" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} maxLength={100} autoFocus />
+        : <strong className="rsvp-name">{response.name}</strong>}</td>
+      <td data-label="Presença">{editing
+        ? <AttendanceSelect label="Presença" value={attendance} onChange={setAttendance} />
+        : <AttendanceBadge value={response.attendance} />}</td>
+      <td data-label="Samba">{editing
         ? <input className="rsvp-edit-input" aria-label="Sugestão de samba" value={song} onChange={(event) => setSong(event.target.value)} maxLength={200} />
-        : response.song || "—"}</td>
-      <td>{new Date(response.created_at).toLocaleString("pt-BR")}</td>
+        : response.song || <span className="muted">—</span>}</td>
+      <td data-label="Recebido em" className="muted">{new Date(response.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td>
       <td><div className="rsvp-row-actions">
         {editing ? <>
           <button type="button" className="guest-action" onClick={save} disabled={busy}>{busy ? "Salvando..." : "Salvar"}</button>
-          <button type="button" className="rsvp-cancel" onClick={cancelEditing} disabled={busy}>Cancelar</button>
-        </> : adding ? <span>Nova pessoa abaixo</span> : <>
+          <button type="button" className="rsvp-cancel" onClick={cancel} disabled={busy}>Cancelar</button>
+        </> : !adding && <>
           <button type="button" className="rsvp-edit" onClick={startEditing}>Editar</button>
-          <button type="button" className="rsvp-edit" onClick={startAdding}>Adicionar pessoa</button>
+          <button type="button" className="rsvp-edit" onClick={startAdding} title="Cadastrar outra pessoa com a mesma presença">+ Acompanhante</button>
         </>}
         {!adding && error && <span className="form-error" role="alert">{error}</span>}
         {success && <span className="rsvp-success" role="status">{success}</span>}
       </div></td>
     </tr>
-    {adding && <tr className="rsvp-add-row">
-      <td><input className="rsvp-edit-input" aria-label="Nome da nova pessoa" value={newName} onChange={(event) => setNewName(event.target.value)} placeholder="Nome da pessoa" required minLength={2} maxLength={100} /></td>
-      <td><select className="rsvp-edit-input" aria-label="Presença da nova pessoa" value={newAttendance} onChange={(event) => {
-        const value = event.target.value;
-        if (value === "sim" || value === "nao" || value === "talvez") setNewAttendance(value);
-      }}>
-        {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-      </select></td>
-      <td><input className="rsvp-edit-input" aria-label="Sugestão de samba da nova pessoa" value={newSong} onChange={(event) => setNewSong(event.target.value)} maxLength={200} placeholder="Opcional" /></td>
-      <td>Nova confirmação</td>
+    {adding && <tr className="rsvp-add-row" onKeyDown={handleKeys(addPerson)}>
+      <td data-label="Acompanhante"><input className="rsvp-edit-input" aria-label="Nome do acompanhante" value={newName} onChange={(event) => setNewName(event.target.value)} placeholder={`Acompanhante de ${response.name}`} required minLength={2} maxLength={100} autoFocus /></td>
+      <td data-label="Presença"><AttendanceSelect label="Presença do acompanhante" value={newAttendance} onChange={setNewAttendance} /></td>
+      <td data-label="Samba"><input className="rsvp-edit-input" aria-label="Sugestão de samba do acompanhante" value={newSong} onChange={(event) => setNewSong(event.target.value)} maxLength={200} placeholder="Opcional" /></td>
+      <td className="muted">Nova resposta</td>
       <td><div className="rsvp-row-actions">
         <button type="button" className="guest-action" onClick={addPerson} disabled={busy}>{busy ? "Adicionando..." : "Adicionar"}</button>
-        <button type="button" className="rsvp-cancel" onClick={() => { setAdding(false); setError(""); }} disabled={busy}>Cancelar</button>
+        <button type="button" className="rsvp-cancel" onClick={cancel} disabled={busy}>Cancelar</button>
         {error && <span className="form-error" role="alert">{error}</span>}
       </div></td>
     </tr>}
+  </>;
+}
+
+function ResponsesPanel({ responses, filter, onFilterChange, onCreated, onUpdated }: {
+  responses: Rsvp[];
+  filter: Filter;
+  onFilterChange: (filter: Filter) => void;
+  onCreated: (response: Rsvp) => void;
+  onUpdated: (response: Rsvp) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const normalizedQuery = normalizeName(query);
+  const visible = responses.filter((response) => (filter === "todas" || response.attendance === filter) &&
+    (!normalizedQuery || normalizeName(`${response.name} ${response.song ?? ""}`).includes(normalizedQuery)));
+  const filters: { id: Filter; label: string }[] = [
+    { id: "todas", label: `Todas (${responses.length})` },
+    ...(["sim", "talvez", "nao"] as const).map((id) => ({ id, label: `${labels[id]} (${responses.filter((r) => r.attendance === id).length})` })),
+  ];
+
+  return <>
+    <div className="panel-header">
+      <div>
+        <h2>Respostas <span>({responses.length})</span></h2>
+        <p className="panel-hint">Edite uma resposta ou cadastre quem confirmou por outro canal.</p>
+      </div>
+      <div className="panel-header-actions">
+        <button type="button" className="guest-action" onClick={() => setShowForm((value) => !value)} aria-expanded={showForm}>
+          {showForm ? "Fechar cadastro" : "+ Nova resposta"}
+        </button>
+        <WhatsAppExport label="confirmados" text={formatConfirmedForWhatsApp(responses)} />
+      </div>
+    </div>
+    {(showForm || responses.length === 0) && <AdminRsvpForm onCreated={onCreated} />}
+    {responses.length > 0 && <div className="list-toolbar">
+      <input type="search" className="toolbar-search" aria-label="Buscar respostas" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por nome ou samba" />
+      <div className="filter-chips" role="group" aria-label="Filtrar por presença">
+        {filters.map((item) => <button key={item.id} type="button" className="filter-chip" aria-pressed={filter === item.id} onClick={() => onFilterChange(item.id)}>{item.label}</button>)}
+      </div>
+    </div>}
+    {responses.length === 0 ? <p className="empty-state">Ainda não há respostas. Assim que alguém confirmar pelo convite, aparece aqui.</p>
+      : visible.length === 0 ? <p className="empty-state">Nenhuma resposta encontrada com esses filtros. <button type="button" className="rsvp-edit" onClick={() => { setQuery(""); onFilterChange("todas"); }}>Limpar filtros</button></p>
+        : <div className="table-scroll"><table className="rsvp-table"><thead><tr><th>Nome</th><th>Presença</th><th>Sugestão de samba</th><th>Recebido em</th><th><span className="visually-hidden">Ações</span></th></tr></thead><tbody>{visible.map((response) => <RsvpRow key={response.id} response={response}
+          onCreated={onCreated} onUpdated={onUpdated} />)}</tbody></table></div>}
   </>;
 }
 
@@ -169,6 +253,9 @@ export default function AdminPage() {
   const [linkSent, setLinkSent] = useState(false);
   const [responses, setResponses] = useState<Rsvp[]>([]);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState<Filter>("todas");
+  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash.slice(1), () => "");
+  const activeTab: TabId = tabs.find((tab) => tab.id === hash)?.id ?? "respostas";
 
   useEffect(() => {
     if (!supabase) return;
@@ -256,23 +343,78 @@ export default function AdminPage() {
     }
   }
 
+  function openTab(id: TabId) {
+    if (id === activeTab) return;
+    window.history.pushState(null, "", `#${id}`);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+
+  function handleTabKeys(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const index = tabs.findIndex((tab) => tab.id === activeTab);
+    const next = tabs[(index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    openTab(next.id);
+    document.getElementById(`tab-${next.id}`)?.focus();
+  }
+
+  function showResponses(nextFilter: Filter) {
+    setFilter(nextFilter);
+    openTab("respostas");
+  }
+
+  const addResponse = (response: Rsvp) => setResponses((current) => [response, ...current]);
+  const updateResponse = (updated: Rsvp) => setResponses((current) => current.map((item) => item.id === updated.id ? updated : item));
+  const count = (value: Attendance) => responses.filter((response) => response.attendance === value).length;
+  const summary: { id: Filter; value: number; label: string }[] = [
+    { id: "todas", value: responses.length, label: "respostas" },
+    { id: "sim", value: count("sim"), label: "confirmados" },
+    { id: "talvez", value: count("talvez"), label: "talvez" },
+    { id: "nao", value: count("nao"), label: "não poderão ir" },
+  ];
+
   if (!supabase) return <main className="admin-shell"><Link href="/">← Voltar ao convite</Link><h1>Área do anfitrião</h1><p role="alert">Configure o Supabase para acessar o painel.</p></main>;
+  const ready = !loading && session && !error;
   return <main className="admin-shell">
-    <div className="admin-top"><Link href="/">← Voltar ao convite</Link>{session && <button className="form-reset" onClick={signOut}>Sair</button>}</div>
+    <div className="admin-top">
+      <Link href="/">← Voltar ao convite</Link>
+      {session && <div className="admin-account"><span>{session.user.email}</span><button className="form-reset" onClick={signOut}>Sair</button></div>}
+    </div>
     <p className="eyebrow dark-eyebrow"><span className="eyebrow-dot" /> ÁREA DO ANFITRIÃO</p>
     <h1>Os encontros<br /><em>começam aqui.</em></h1>
-    {loading && <p>Carregando...</p>}
-    {!loading && !session && <form className="form-card admin-login" onSubmit={signIn}><div className="form-heading"><span>ACESSO RESTRITO</span><span>✳</span></div><label htmlFor="email">E-mail</label><input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /><button className="button button-dark form-submit" disabled={busy}>{busy ? "Enviando..." : "Enviar link de acesso"} <span>↗</span></button>{linkSent && <p role="status">Confira seu e-mail e clique no link para entrar. Se não encontrá-lo, verifique a pasta de spam.</p>}</form>}
+    {loading && <div className="admin-loading" role="status"><span className="spinner" aria-hidden="true" /> Carregando o painel...</div>}
+    {!loading && !session && <form className="form-card admin-login" onSubmit={signIn}>
+      <div className="form-heading"><span>ACESSO RESTRITO</span><span>✳</span></div>
+      {linkSent ? <div className="login-sent" role="status">
+        <p><strong>Link enviado para {email}.</strong></p>
+        <p>Abra seu e-mail e clique no link para entrar. Se não encontrá-lo, verifique a pasta de spam.</p>
+        <button type="button" className="rsvp-edit" onClick={() => setLinkSent(false)}>Usar outro e-mail ou reenviar</button>
+      </div> : <>
+        <label htmlFor="email">E-mail</label>
+        <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" autoFocus placeholder="seu@email.com" />
+        <button className="button button-dark form-submit" disabled={busy}>{busy ? "Enviando..." : "Enviar link de acesso"} <span>↗</span></button>
+      </>}
+    </form>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    {!loading && session && !error && <><div className="admin-summary"><div><strong>{responses.filter((r) => r.attendance === "sim").length}</strong><span>confirmados</span></div><div><strong>{responses.filter((r) => r.attendance === "talvez").length}</strong><span>talvez</span></div><div><strong>{responses.filter((r) => r.attendance === "nao").length}</strong><span>não poderão ir</span></div></div>
-      <AdminExpenses />
-      <AdminRsvpForm onCreated={(response) => setResponses((current) => [response, ...current])} />
-      <AdminGuests responses={responses} />
-      <h2>Respostas <span>({responses.length})</span></h2>
-      <WhatsAppExport label="confirmados" text={formatConfirmedForWhatsApp(responses)} />
-      {responses.length === 0 ? <p>Ainda não há respostas.</p> : <div className="table-scroll"><table><thead><tr><th>Nome</th><th>Presença</th><th>Sugestão de samba</th><th>Recebido em</th><th>Ações</th></tr></thead><tbody>{responses.map((response) => <RsvpRow key={response.id} response={response}
-        onCreated={(created) => setResponses((current) => [created, ...current])}
-        onUpdated={(updated) => setResponses((current) => current.map((item) => item.id === updated.id ? updated : item))} />)}</tbody></table></div>}
+    {ready && <>
+      <div className="admin-summary">
+        {summary.map((item) => <button key={item.id} type="button" className="summary-card" aria-pressed={activeTab === "respostas" && filter === item.id} onClick={() => showResponses(item.id)}>
+          <strong>{item.value}</strong><span>{item.label}</span>
+        </button>)}
+      </div>
+      <div className="admin-tabs" role="tablist" aria-label="Seções do painel" onKeyDown={handleTabKeys}>
+        {tabs.map((tab) => <button key={tab.id} id={`tab-${tab.id}`} type="button" role="tab" aria-selected={activeTab === tab.id} aria-controls={`painel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} onClick={() => openTab(tab.id)}>
+          {tab.label}{tab.id === "respostas" && <span className="tab-count">{responses.length}</span>}
+        </button>)}
+      </div>
+      <section id="painel-respostas" role="tabpanel" aria-labelledby="tab-respostas" hidden={activeTab !== "respostas"}>
+        <ResponsesPanel responses={responses} filter={filter} onFilterChange={setFilter} onCreated={addResponse} onUpdated={updateResponse} />
+      </section>
+      <section id="painel-convidados" role="tabpanel" aria-labelledby="tab-convidados" hidden={activeTab !== "convidados"}>
+        <AdminGuests responses={responses} onResponseCreated={addResponse} onResponseUpdated={updateResponse} />
+      </section>
+      <section id="painel-custos" role="tabpanel" aria-labelledby="tab-custos" hidden={activeTab !== "custos"}>
+        <AdminExpenses />
+      </section>
     </>}
   </main>;
 }
